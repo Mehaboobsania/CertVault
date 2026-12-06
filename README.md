@@ -19,7 +19,7 @@ CertVault is a full-stack web application that discovers, organizes, deduplicate
 ## Project Structure
 
 ```
-certvault/
+CertVault/
 ├── client/                  # React frontend (Vite)
 │   ├── src/
 │   │   ├── pages/           # All page components
@@ -41,7 +41,9 @@ certvault/
 │   │       └── futurePlatformService.js  # Template for new sources
 │   ├── middleware/
 │   │   └── auth.js          # JWT middleware
-│   └── index.js             # App entry point
+│   ├── index.js             # App entry point
+│   ├── check-syntax.js      # `npm run build` syntax check
+│   └── .env.example         # Environment variable template
 │
 └── README.md
 ```
@@ -62,7 +64,7 @@ certvault/
 
 ```bash
 # Install server dependencies
-cd certvault/server
+cd CertVault/server
 npm install
 
 # Install client dependencies
@@ -75,7 +77,7 @@ npm install
 ### 2. Configure environment variables
 
 ```bash
-cd certvault/server
+cd CertVault/server
 cp .env.example .env
 ```
 
@@ -109,17 +111,52 @@ PORT=5000
 
 **Terminal 1 — Backend:**
 ```bash
-cd certvault/server
+cd CertVault/server
 npm run dev
 ```
 Server runs at: `http://localhost:5000`
 
 **Terminal 2 — Frontend:**
 ```bash
-cd certvault/client
+cd CertVault/client
 npm run dev
 ```
 App runs at: `http://localhost:5173`
+
+---
+
+### 5. Build for production
+
+**Frontend** (outputs static files to `client/dist/`):
+```bash
+cd CertVault/client
+npm run build
+```
+
+**Backend** (no compilation step; `npm run build` runs a syntax check over all server files):
+```bash
+cd CertVault/server
+npm run build
+```
+
+Run the built frontend with `npm run preview` (from `client/`) and start the backend with `npm start` (from `server/`).
+
+> Note: the server only starts cleanly with `npm start` when MongoDB is reachable at `MONGO_URI`. A failed MongoDB connection is logged but does not crash the process; routes requiring the database will return errors until it connects.
+
+---
+
+## Testing
+
+There are currently **no automated tests** in this project (no test script in `client/package.json` or `server/package.json`, no test files).
+
+Useful verification without external services:
+
+```bash
+cd client && npm run build   # frontend production build
+cd ../server && npm run build   # server syntax check
+```
+
+Running the app end-to-end requires **MongoDB** (`MONGO_URI`) and, for the Gmail integration, **Google OAuth credentials**. JWT auth works with any `JWT_SECRET`; no Google credentials are needed for register/login, manual entry, LinkedIn JSON import, or file upload.
 
 ---
 
@@ -170,7 +207,7 @@ Certificates are hashed using SHA-256 on `normalize(title) + normalize(platform)
 ### Extensibility
 To add a new platform (e.g. Coursera):
 1. Create `server/services/integrations/courseraService.js` using `futurePlatformService.js` as a template
-2. Add `'coursera'` to the `Connection` model's platform enum
+2. `'coursera'` is already in the `Connection` model's platform enum; add `'coursera'` to the `Certificate` model's `source` enum if you create certificates with that source
 3. Add a route in `server/routes/connections.js`
 4. Add UI card in `client/src/pages/ConnectionsPage.jsx`
 
